@@ -203,7 +203,7 @@ const Step3 = ({ onNext }: { onNext: () => void }) => {
           Inserisci il codice temporaneo ricevuto tramite messaggio (SMS) <span className="font-bold">premendo sul numero che ti apparirà sopra la tastiera</span>.
         </p>
         <Input
-          label="Inserisci codice temporaneo"
+          label="Inserisci codice temporaneo (5 cifre)"
           placeholder="Codice SMS"
           type="text"
           inputMode="numeric"
@@ -415,14 +415,26 @@ export default function App() {
           </AnimatePresence>
 
           {step > 0 && step < 5 && step !== 3 && step !== 4 && (
-            <motion.button
+            <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              onClick={prevStep}
-              className="mt-8 text-base text-gray-500 hover:text-gray-900 transition-colors underline block"
+              className="mt-8 flex items-center justify-between"
             >
-              Torna indietro
-            </motion.button>
+              <button
+                onClick={prevStep}
+                className="text-base text-gray-500 hover:text-gray-900 transition-colors underline"
+              >
+                Torna indietro
+              </button>
+              {step === 2 && (
+                <button
+                  onClick={nextStep}
+                  className="text-base italic text-gray-500 hover:text-gray-900 transition-colors underline"
+                >
+                  [DEV] Ho ricevuto la mail
+                </button>
+              )}
+            </motion.div>
           )}
         </div>
       </main>
