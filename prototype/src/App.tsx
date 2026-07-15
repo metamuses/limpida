@@ -111,6 +111,54 @@ const Input = ({ label, type = "text", value, onChange, icon, onIconClick, place
   </div>
 );
 
+const ConfirmDialog = ({ title, message, confirmLabel, cancelLabel, onConfirm, onCancel }: {
+  title: string,
+  message: string,
+  confirmLabel: string,
+  cancelLabel: string,
+  onConfirm: () => void,
+  onCancel: () => void,
+}) => {
+  React.useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onCancel();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [onCancel]);
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-6">
+      <div className="absolute inset-0 bg-gray-900/40" onClick={onCancel} />
+      <motion.div
+        initial={{ opacity: 0, scale: 0.97 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 0.15, ease: "easeOut" }}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="confirm-dialog-title"
+        className="relative w-full max-w-md bg-white border border-gray-200 rounded-sm shadow-lg p-6"
+      >
+        <h2 id="confirm-dialog-title" className="text-xl font-normal text-gray-900 mb-3">{title}</h2>
+        <p className="text-base text-gray-800 leading-relaxed mb-8">{message}</p>
+        <div className="flex flex-col-reverse gap-3 md:flex-row md:justify-end">
+          <ButtonOutline onClick={onCancel} className="px-6">
+            {cancelLabel}
+          </ButtonOutline>
+          <button
+            type="button"
+            onClick={onConfirm}
+            autoFocus
+            className="border border-red-600 bg-red-600 text-white text-center py-2.5 px-6 rounded-sm transition-colors duration-200 font-normal hover:bg-red-700 hover:border-red-700"
+          >
+            {confirmLabel}
+          </button>
+        </div>
+      </motion.div>
+    </div>
+  );
+};
+
 const Step0 = ({ onNext }: { onNext: () => void }) => (
   <div>
     <PageTitle title="Recupero credenziali" />
@@ -240,6 +288,7 @@ const Step4 = ({ onNext, onCancel }: { onNext: () => void, onCancel?: () => void
   const [showConfirm, setShowConfirm] = useState(false);
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [showCancelConfirm, setShowCancelConfirm] = useState(false);
   const consiglioRef = React.useRef<HTMLDivElement>(null);
 
   const has3Consecutive = /([A-Za-z])\1\1/.test(password);
@@ -347,13 +396,25 @@ const Step4 = ({ onNext, onCancel }: { onNext: () => void, onCancel?: () => void
       {onCancel && (
         <div className="mt-6 flex justify-end">
           <button
-            onClick={onCancel}
+            onClick={() => setShowCancelConfirm(true)}
             className="text-red-600 underline text-base font-medium hover:text-red-700 transition-colors"
           >
             Annulla
           </button>
         </div>
       )}
+      <AnimatePresence>
+        {showCancelConfirm && onCancel && (
+          <ConfirmDialog
+            title="Vuoi annullare?"
+            message="Se annulli, la procedura di recupero della password si interrompe e dovrai ricominciare da capo."
+            confirmLabel="Sì, annulla"
+            cancelLabel="No, continua"
+            onConfirm={onCancel}
+            onCancel={() => setShowCancelConfirm(false)}
+          />
+        )}
+      </AnimatePresence>
     </div>
   );
 }
